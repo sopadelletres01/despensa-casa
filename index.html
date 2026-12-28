@@ -257,7 +257,7 @@ $("#replace").onclick=()=>{$("#imp").close();const now=new Map(items.map(p=>[p.i
 
 /* ---------- Sincronización de la casa ---------- */
 // Estos datos solo identifican el proyecto. Lo que protege la despensa es el código de casa y las reglas de Firebase.
-const CLOUD=null;
+const CLOUD={apiKey:"AIzaSyCh8NTKpR5OjKsEFEJqntrCA_JK8gutPbQ",email:"casa@despensa.example",databaseURL:"https://despensa-casa-17018-default-rtdb.europe-west1.firebasedatabase.app"};
 const SKEY="despensa-sesion";
 let ses=null,syncing=false,again=false,syncT,lastSync=0,syncErr="";
 try{ses=JSON.parse(localStorage.getItem(SKEY))}catch{}
