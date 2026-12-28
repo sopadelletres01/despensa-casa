@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Despensa</title>
+<meta name="description" content="Qué hay en la despensa, sin conexión.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Despensa">
+<meta name="theme-color" content="#eef2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a17" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#eef2ec;--card:#fff;--ink:#17231d;--soft:#55645c;--line:#d8e0d8;--main:#1f5c42;--onmain:#fff;--shelf:#a8763e;--ok:#1f5c42;--low:#8a5a00;--lowbg:#fff0c9;--out:#a82a1c;--outbg:#fde3de}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1f2723;--ink:#eaf1ec;--soft:#a3b2a9;--line:#33403a;--main:#7fcba5;--onmain:#0e1c15;--shelf:#b98a54;--ok:#7fcba5;--low:#f3cd74;--lowbg:#43361a;--out:#ffa297;--outbg:#4a2520}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;padding:0 16px calc(96px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+main,header>*{max-width:640px;margin-inline:auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:30px;margin:0;letter-spacing:-.02em}
+.add{border:0;background:var(--main);color:var(--onmain);border-radius:22px;min-height:44px;padding:0 18px;font-weight:650}
+#q{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;display:block;-webkit-appearance:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.chips button{flex:none;min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px}
+.chips [aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--onmain)}
+section h2{font-size:17px;margin:20px 2px 8px;display:flex;justify-content:space-between}
+section h2 span{color:var(--soft);font-weight:400;font-size:15px}
+ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:14px 14px 4px 4px;border-bottom:7px solid var(--shelf)}
+li{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-top:1px solid var(--line);min-height:60px}
+li:first-child{border-top:0}
+.name{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0;min-height:44px;overflow-wrap:anywhere}
+.name small{display:block;color:var(--soft);font-size:14px}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;margin-right:6px;font-weight:600}
+.poco{background:var(--lowbg);color:var(--low)}.no{background:var(--outbg);color:var(--out)}
+.qty{display:flex;align-items:center;flex:none}
+.qty button{width:44px;height:44px;border:0;border-radius:12px;background:var(--bg);font-size:24px;line-height:1;color:var(--main);font-weight:600}
+.qty output{min-width:34px;text-align:center;font-weight:650;font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;margin-top:10px}
+.btn.main{background:var(--main);color:var(--onmain);border-color:var(--main)}
+.btn.bad{color:var(--out)}
+.buy{border:0;border-radius:12px;background:var(--main);color:var(--onmain);min-height:44px;padding:0 14px;font-weight:600;flex:none}
+.empty{text-align:center;color:var(--soft);padding:48px 16px}
+.panel{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
+.panel h2{font-size:18px;margin:0 0 4px}.panel p{margin:0;color:var(--soft);font-size:16px}
+nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:210px;min-height:58px;border:0;background:none;color:var(--soft);font-size:15px;font-weight:600}
+nav [aria-current]{color:var(--main);box-shadow:inset 0 3px var(--main)}
+dialog{border:0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px;font-size:22px}
+label{display:block;font-size:15px;color:var(--soft);margin-top:12px}
+label input,label select{display:block;width:100%;min-height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px}
+#toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1 id="title">Despensa</h1><button class="add" id="add">Añadir</button></div>
+  <div id="tools"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"><div class="chips" id="chips"></div></div>
+</header>
+<main id="main"></main>
+<nav aria-label="Secciones"><button data-v="despensa">Despensa</button><button data-v="compra" id="navc">Compra</button><button data-v="copia">Copia</button></nav>
+<div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
+<input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+
+<dialog id="edit" aria-labelledby="et"><form id="form">
+  <h2 id="et"></h2>
+  <label>Producto<input name="nombre" required maxlength="80" autocomplete="off"></label>
+  <div class="two">
+    <label>Cantidad<input name="cantidad" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="Sin contar"></label>
+    <label>Estado<select name="estado"><option value="hay">Hay</option><option value="poco">Queda poco</option><option value="no">Se acabó</option></select></label>
+  </div>
+  <div class="two">
+    <label>Estante<select name="estante"></select></label>
+    <label>Tipo<select name="tipo"></select></label>
+  </div>
+  <label id="newshelf" hidden>Nombre del estante nuevo<input name="nuevo" maxlength="40" autocomplete="off"></label>
+  <button class="btn main">Guardar</button>
+  <button class="btn" type="button" data-close>Cancelar</button>
+  <button class="btn bad" type="button" id="del">Eliminar producto</button>
+</form></dialog>
+
+<dialog id="imp" aria-labelledby="it"><h2 id="it">Importar copia</h2><p id="iinfo"></p>
+  <button class="btn main" id="merge">Combinar con lo que tengo</button>
+  <button class="btn bad" id="replace">Reemplazar todo</button>
+  <button class="btn" data-close>Cancelar</button></dialog>
+
+<script>
+"use strict";
+const KEY="despensa-v1",TIPOS=["Salsa","Verdura","Legumbre","Encurtido","Caldo o crema","Pescado","Marisco","Otros"];
+const EST={hay:"Hay",poco:"Queda poco",no:"Se acabó"};
+const $=s=>document.querySelector(s);
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props)k.includes("-")?e.setAttribute(k,props[k]):e[k]=props[k];e.append(...kids);return e};
+const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+
+function clean(list){ // valida lo que viene de fuera
+  if(!Array.isArray(list))throw Error();
+  const ids=new Set,out=[];
+  for(const p of list){
+    if(!p||typeof p.id!="string"||typeof p.nombre!="string"||!p.nombre.trim()||ids.has(p.id))continue;
+    ids.add(p.id);
+    const c=p.cantidad;
+    out.push({id:p.id.slice(0,60),nombre:p.nombre.trim().slice(0,80),cantidad:Number.isInteger(c)&&c>=0&&c<=999?c:null,
+      estado:Object.hasOwn(EST,p.estado)?p.estado:"hay",estante:String(p.estante||"Estante 1").slice(0,40),
+      tipo:TIPOS.includes(p.tipo)?p.tipo:"Otros",t:Number.isFinite(p.t)?Math.min(p.t,Date.now()):0,...(p.borrado===true?{borrado:true}:{})});
+  }
+  return out;
+}
+let items,view="despensa",shelf="",undo=null,timer,editing=null,incoming=null;
+try{const raw=localStorage.getItem(KEY);items=raw?clean(JSON.parse(raw).productos):[]}catch{items=[]}
+const live=()=>items.filter(p=>!p.borrado);
+const shelves=()=>[...new Set(live().map(p=>p.estante))].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
+const data=()=>({app:"despensa",version:1,exportado:new Date().toISOString(),productos:items});
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{toast("No se ha podido guardar en este móvil")}}
+function commit(next,msg){const prev=items;items=next;save();render();if(msg)toast(msg,()=>{items=prev;save();render()})}
+function patch(id,ch,msg){commit(items.map(p=>p.id===id?{...p,...ch,t:Date.now()}:p),msg)}
+function toast(msg,fn){clearTimeout(timer);undo=fn||null;$("#toast span").textContent=msg;$("#toast button").hidden=!fn;$("#toast").hidden=false;timer=setTimeout(()=>$("#toast").hidden=true,5000)}
+$("#toast button").onclick=()=>{$("#toast").hidden=true;undo&&undo()};
+
+function step(p,d){const c=Math.min(999,Math.max(0,(p.cantidad??(d<0?1:0))+d));patch(p.id,{cantidad:c,estado:c===0?"no":p.estado==="no"?"hay":p.estado})}
+function row(p,shop){
+  const sub=el("small");
+  if(p.estado!=="hay")sub.append(el("span",{className:"tag "+p.estado,textContent:EST[p.estado]}));
+  sub.append(shop?p.estante:p.tipo);
+  const name=el("button",{className:"name","data-f":"n"+p.id,onclick:()=>openEdit(p)},p.nombre,sub);
+  if(shop)return el("li",{},name,el("button",{className:"buy",textContent:"Comprado","aria-label":"Comprado: "+p.nombre,onclick:()=>patch(p.id,{estado:"hay",cantidad:p.cantidad===null?null:p.cantidad+1},p.nombre+": comprado")}));
+  return el("li",{},name,el("div",{className:"qty"},
+    el("button",{textContent:"−","aria-label":"Quitar uno de "+p.nombre,"data-f":"m"+p.id,onclick:()=>step(p,-1)}),
+    el("output",{textContent:p.cantidad??"–","aria-label":p.cantidad===null?"Sin contar":"Cantidad: "+p.cantidad}),
+    el("button",{textContent:"+","aria-label":"Añadir uno de "+p.nombre,"data-f":"p"+p.id,onclick:()=>step(p,1)})));
+}
+function render(){
+  const f=document.activeElement?.dataset?.f,m=$("#main"),all=live(),need=all.filter(p=>p.estado!=="hay");
+  document.querySelectorAll("nav button").forEach(b=>b.dataset.v===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+  $("#navc").textContent=need.length?`Compra (${need.length})`:"Compra";
+  $("#title").textContent={despensa:"Despensa",compra:"Compra",copia:"Copia"}[view];
+  $("#tools").hidden=view!=="despensa";$("#add").hidden=view==="copia";
+  m.replaceChildren();
+  if(view==="despensa"){
+    const sh=shelves();if(!sh.includes(shelf))shelf="";
+    $("#chips").replaceChildren(...["",...sh].map(s=>el("button",{textContent:s||"Todo","aria-pressed":String(s===shelf),onclick:()=>{shelf=s;render()}})));
+    const q=norm($("#q").value.trim());let any=false;
+    for(const s of sh){
+      if(shelf&&s!==shelf)continue;
+      const l=all.filter(p=>p.estante===s&&(!q||norm(p.nombre+" "+p.tipo).includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+      if(!l.length)continue;any=true;
+      m.append(el("section",{},el("h2",{},s,el("span",{textContent:l.length+(l.length===1?" producto":" productos")})),el("ul",{},...l.map(p=>row(p)))));
+    }
+    if(!any)m.append(el("p",{className:"empty",textContent:q?"No hay nada con ese nombre.":"La despensa está vacía. Toca Añadir para empezar, o importa una copia desde la pestaña Copia."}));
+  }else if(view==="compra"){
+    if(need.length)m.append(el("section",{},el("h2",{},"Por comprar"),el("ul",{},...need.sort((a,b)=>a.tipo.localeCompare(b.tipo,"es")||a.nombre.localeCompare(b.nombre,"es")).map(p=>row(p,true)))));
+    else m.append(el("p",{className:"empty",textContent:"Nada por comprar. Aquí aparece lo que marques como «Queda poco» o «Se acabó»."}));
+  }else{
+    m.append(el("div",{className:"panel"},el("h2",{textContent:"Exportar"}),el("p",{textContent:"Crea un archivo con toda la despensa para enviarlo a otro móvil o guardarlo."}),el("button",{className:"btn main",id:"export",textContent:"Exportar",onclick:exportar})),
+      el("div",{className:"panel"},el("h2",{textContent:"Importar"}),el("p",{textContent:"Elige el archivo exportado desde otro móvil. Podrás combinarlo o reemplazar lo que tienes."}),el("button",{className:"btn",textContent:"Importar",onclick:()=>{$("#file").value="";$("#file").click()}})),
+      el("div",{className:"panel"},el("p",{textContent:"Los datos se guardan solo en este móvil. Exporta una copia de vez en cuando."})));
+  }
+  if(f)[...document.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f)?.focus({preventScroll:true});
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
+$("#q").oninput=render;
+
+const F=$("#form").elements;
+function openEdit(p){
+  editing=p||null;$("#et").textContent=p?"Editar producto":"Añadir producto";$("#del").hidden=!p;
+  const sh=shelves();if(!sh.length)sh.push("Estante 1");
+  F.estante.replaceChildren(...sh.map(s=>new Option(s,"="+s)),new Option("Estante nuevo…","+"));
+  F.tipo.replaceChildren(...TIPOS.map(t=>new Option(t)));
+  F.nombre.value=p?.nombre??"";F.cantidad.value=p?p.cantidad??"":1;F.estado.value=p?.estado??"hay";
+  F.estante.value="="+(p?.estante??(shelf||sh[0]));F.tipo.value=p?.tipo??"Otros";F.nuevo.value="";shelfField();
+  $("#edit").showModal();
+}
+function shelfField(){const n=F.estante.value==="+";$("#newshelf").hidden=!n;F.nuevo.required=n}
+F.estante.onchange=shelfField;
+F.cantidad.oninput=()=>{const v=F.cantidad.value;if(v!==""&&+v===0)F.estado.value="no";else if(+v>0&&F.estado.value==="no")F.estado.value="hay"};
+F.estado.onchange=()=>{if(F.estado.value==="no")F.cantidad.value=0;else if(F.cantidad.value==="0")F.cantidad.value=""};
+$("#add").onclick=()=>openEdit();
+$("#form").onsubmit=e=>{
+  e.preventDefault();const nombre=F.nombre.value.trim();if(!nombre)return;
+  const v={nombre,cantidad:F.cantidad.value===""?null:+F.cantidad.value,estado:F.estado.value,estante:F.estante.value==="+"?F.nuevo.value.trim()||"Estante nuevo":F.estante.value.slice(1),tipo:F.tipo.value};
+  $("#edit").close();
+  if(editing)patch(editing.id,v);
+  else commit([...items,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,10),...v,t:Date.now()}],nombre+": añadido");
+};
+$("#del").onclick=()=>{const p=editing;$("#edit").close();patch(p.id,{borrado:true},p.nombre+": eliminado")};
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+async function exportar(){
+  const txt=JSON.stringify(data(),null,1),name="despensa-"+new Date().toLocaleDateString("sv");
+  for(const[ext,type]of[["json","application/json"],["txt","text/plain"]]){
+    const file=new File([txt],`${name}.${ext}`,{type});
+    if(matchMedia("(pointer:coarse)").matches&&navigator.canShare?.({files:[file]})){
+      try{await navigator.share({files:[file]});return}catch(e){if(e.name==="AbortError")return;break}
+    }
+  }
+  const url=URL.createObjectURL(new Blob([txt],{type:"application/json"}));
+  const a=el("a",{href:url,download:name+".json"});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+$("#file").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const d=JSON.parse(await file.text());if(d.app!=="despensa")throw Error();incoming=clean(d.productos);
+    const n=incoming.filter(p=>!p.borrado).length,when=new Date(d.exportado);
+    $("#iinfo").textContent=`${n} productos${isNaN(when)?"":", exportado el "+when.toLocaleString("es",{dateStyle:"medium",timeStyle:"short"})}. Al combinar, si un producto cambió en los dos móviles se queda el cambio más reciente.`;
+    $("#imp").showModal();
+  }catch{toast("Ese archivo no es una copia de Despensa")}
+};
+$("#merge").onclick=()=>{$("#imp").close();const m=new Map(items.map(p=>[p.id,p]));for(const p of incoming){const o=m.get(p.id);if(!o||p.t>o.t)m.set(p.id,p)}commit([...m.values()],"Copia combinada")};
+$("#replace").onclick=()=>{$("#imp").close();commit(incoming,"Despensa reemplazada")};
+
+render();
+navigator.storage?.persist?.().catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
