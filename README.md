@@ -14,7 +14,7 @@ En la pestaña Copia, exporta en un móvil e importa el archivo en el otro. Al c
 
 ## Asistente
 
-La pestaña Asistente acepta órdenes en bloque y preguntas, dictadas o escritas. Sin clave usa un modo básico que funciona sin conexión. Con una clave de la API de Claude, guardada solo en el móvil, entiende lenguaje libre. No pongas nunca la clave en este repositorio.
+La pestaña Asistente acepta órdenes en bloque y preguntas, dictadas o escritas. Sin clave usa un modo básico que funciona sin conexión. Con una clave de Groq (gratuita) o de la API de Claude, guardada solo en el móvil, entiende lenguaje libre. No pongas nunca la clave en este repositorio.
 
 ## Archivos
 
