@@ -12,6 +12,10 @@ App web instalable para saber qué hay en la despensa. Funciona sin conexión y 
 
 En la pestaña Copia, exporta en un móvil e importa el archivo en el otro. Al combinar se queda el cambio más reciente de cada producto.
 
+## Asistente
+
+La pestaña Asistente acepta órdenes en bloque y preguntas, dictadas o escritas. Sin clave usa un modo básico que funciona sin conexión. Con una clave de la API de Claude, guardada solo en el móvil, entiende lenguaje libre. No pongas nunca la clave en este repositorio.
+
 ## Archivos
 
 - `index.html`: la app completa, sin dependencias
