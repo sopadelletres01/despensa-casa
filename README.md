@@ -1,6 +1,6 @@
 # Despensa
 
-App web instalable para saber qué hay en la despensa. Funciona sin conexión y no usa servidor ni base de datos: los datos se guardan en cada móvil.
+App web instalable para saber qué hay en la despensa. Funciona sin conexión: guarda en el móvil y sincroniza la casa con Firebase por detrás.
 
 ## Instalar en iPhone
 
@@ -11,6 +11,12 @@ App web instalable para saber qué hay en la despensa. Funciona sin conexión y 
 ## Usarla en varios móviles
 
 En la pestaña Copia, exporta en un móvil e importa el archivo en el otro. Al combinar se queda el cambio más reciente de cada producto.
+
+## Código de casa
+
+Se pide una vez por móvil. Es la contraseña de la única cuenta de Firebase (`casa@despensa.example`). No lo escribas en este repositorio. Las reglas de la base de datos están en `firebase-reglas.json`. La configuración del proyecto va en `CLOUD`, dentro de `index.html`; mientras sea `null`, la app funciona sin sincronizar.
+
+La versión sin base de datos está en la rama `main`.
 
 ## Asistente
 

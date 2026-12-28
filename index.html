@@ -71,6 +71,10 @@ label input,label select{display:block;width:100%;min-height:48px;margin-top:4px
 .msg .done li{display:list-item;min-height:0;padding:2px 0;border:0}
 details summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details p+p{margin-top:8px}
+#gate{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 24px 24px}
+#gate form{max-width:400px;margin:auto}#gate img{border-radius:20px;margin-bottom:14px}
+.show{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.show input{width:22px;min-height:22px;margin:0;accent-color:var(--main)}
+[role=alert]{color:var(--out);margin:8px 0 0}[role=alert]:empty{display:none}
 </style>
 </head>
 <body>
@@ -82,6 +86,18 @@ details p+p{margin-top:8px}
 <nav aria-label="Secciones"><button data-v="despensa">Despensa</button><button data-v="compra" id="navc">Compra</button><button data-v="asistente">Asistente</button><button data-v="copia">Copia</button></nav>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
 <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
+
+<div id="gate" hidden><form id="gform"><img src="icon-192.png" alt="" width="84" height="84"><h1>Despensa de casa</h1>
+  <label>Código de casa<input id="code" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
+  <label class="show"><input type="checkbox" id="see"> Mostrar el código</label>
+  <p id="gerr" role="alert"></p><button class="btn main" id="enter">Entrar</button>
+  <p class="hint">Solo hace falta la primera vez en cada móvil.</p></form></div>
+
+<dialog id="chg" aria-labelledby="ct"><form id="cform"><h2 id="ct">Cambiar el código</h2>
+  <p class="hint">Los demás móviles tendrán que meter el código nuevo.</p>
+  <label>Código actual<input name="a" type="password" required autocomplete="current-password"></label>
+  <label>Código nuevo (mínimo 16 caracteres)<input name="b" type="text" required minlength="16" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+  <p id="cerr" role="alert"></p><button class="btn main">Cambiar</button><button class="btn" type="button" data-close>Cancelar</button></form></dialog>
 
 <dialog id="edit" aria-labelledby="et"><form id="form">
   <h2 id="et"></h2>
@@ -113,27 +129,33 @@ const $=s=>document.querySelector(s);
 const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const k in props)k.includes("-")?e.setAttribute(k,props[k]):e[k]=props[k];e.append(...kids);return e};
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 
-function clean(list){ // valida lo que viene de fuera
+function clean(list,trusted){ // valida lo que viene de fuera
   if(!Array.isArray(list))throw Error();
   const ids=new Set,out=[];
   for(const p of list){
-    if(!p||typeof p.id!="string"||typeof p.nombre!="string"||!p.nombre.trim()||ids.has(p.id))continue;
-    ids.add(p.id);
+    if(!p||typeof p.id!="string"||typeof p.nombre!="string"||!p.nombre.trim())continue;
+    const id=p.id.replace(/[^\w-]/g,"_").slice(0,60);if(!id||ids.has(id))continue;ids.add(id);
     const c=p.cantidad;
-    out.push({id:p.id.slice(0,60),nombre:p.nombre.trim().slice(0,80),cantidad:Number.isInteger(c)&&c>=0&&c<=999?c:null,
+    out.push({id,nombre:p.nombre.trim().slice(0,80),cantidad:Number.isInteger(c)&&c>=0&&c<=999?c:null,
       estado:Object.hasOwn(EST,p.estado)?p.estado:"hay",estante:String(p.estante||"Estante 1").slice(0,40),
-      tipo:TIPOS.includes(p.tipo)?p.tipo:"Otros",t:Number.isFinite(p.t)?Math.min(p.t,Date.now()):0,...(p.borrado===true?{borrado:true}:{})});
+      tipo:TIPOS.includes(p.tipo)?p.tipo:"Otros",t:Number.isFinite(p.t)?trusted?p.t:Math.min(p.t,Date.now()):0,...(p.borrado===true?{borrado:true}:{})});
   }
   return out;
 }
 let items,view="despensa",shelf="",undo=null,timer,editing=null,incoming=null;
-try{const raw=localStorage.getItem(KEY);items=raw?clean(JSON.parse(raw).productos):[]}catch{items=[]}
+try{const raw=localStorage.getItem(KEY);items=raw?clean(JSON.parse(raw).productos,true):[]}catch{items=[]}
 const live=()=>items.filter(p=>!p.borrado);
 const shelves=()=>[...new Set(live().map(p=>p.estante))].sort((a,b)=>a.localeCompare(b,"es",{numeric:true}));
 const data=()=>({app:"despensa",version:1,exportado:new Date().toISOString(),productos:items});
-function save(){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{toast("No se ha podido guardar en este móvil")}}
-function commit(next,msg){const prev=items;items=next;save();render();if(msg)toast(msg,()=>{items=prev;save();render()})}
-function patch(id,ch,msg){commit(items.map(p=>p.id===id?{...p,...ch,t:Date.now()}:p),msg)}
+function save(quiet){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{toast("No se ha podido guardar en este móvil")}if(!quiet)soon()}
+// Hora de un cambio: siempre posterior a la versión anterior, aunque los relojes de dos móviles no coincidan.
+const stamp=o=>Math.max(Date.now(),(o?.t||0)+1);
+function commit(next,msg){
+  const old=new Map(items.map(p=>[p.id,p])),ch=new Set(next.filter(p=>old.get(p.id)!==p).map(p=>p.id));
+  items=next;save();render();
+  if(msg)toast(msg,()=>{items=items.map(p=>!ch.has(p.id)?p:old.has(p.id)?{...old.get(p.id),t:stamp(p)}:{...p,borrado:true,t:stamp(p)});save();render()});
+}
+function patch(id,ch,msg){commit(items.map(p=>p.id===id?{...p,...ch,t:stamp(p)}:p),msg)}
 function toast(msg,fn){clearTimeout(timer);undo=fn||null;$("#toast span").textContent=msg;$("#toast button").hidden=!fn;$("#toast").hidden=false;timer=setTimeout(()=>$("#toast").hidden=true,5000)}
 $("#toast button").onclick=()=>{$("#toast").hidden=true;undo&&undo()};
 
@@ -175,7 +197,11 @@ function render(){
   else{
     m.append(el("div",{className:"panel"},el("h2",{textContent:"Exportar"}),el("p",{textContent:"Crea un archivo con toda la despensa para enviarlo a otro móvil o guardarlo."}),el("button",{className:"btn main",id:"export",textContent:"Exportar",onclick:exportar})),
       el("div",{className:"panel"},el("h2",{textContent:"Importar"}),el("p",{textContent:"Elige el archivo exportado desde otro móvil. Podrás combinarlo o reemplazar lo que tienes."}),el("button",{className:"btn",textContent:"Importar",onclick:()=>{$("#file").value="";$("#file").click()}})),
-      el("div",{className:"panel"},el("p",{textContent:"Los datos se guardan solo en este móvil. Exporta una copia de vez en cuando."})));
+      CLOUD?el("div",{className:"panel"},el("h2",{textContent:"Sincronización"}),el("p",{id:"sync",textContent:syncText()}),
+        el("button",{className:"btn",textContent:"Sincronizar ahora",onclick:()=>sync()}),
+        el("button",{className:"btn",textContent:"Cambiar el código de casa",onclick:()=>{$("#cform").reset();$("#cerr").textContent="";$("#chg").showModal()}}),
+        el("button",{className:"btn bad",textContent:"Salir en este móvil",onclick:leave}))
+      :el("div",{className:"panel"},el("p",{textContent:"Los datos se guardan solo en este móvil. Exporta una copia de vez en cuando."})));
   }
   if(f)[...document.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f)?.focus({preventScroll:true});
 }
@@ -227,7 +253,79 @@ $("#file").onchange=async e=>{
   }catch{toast("Ese archivo no es una copia de Despensa")}
 };
 $("#merge").onclick=()=>{$("#imp").close();const m=new Map(items.map(p=>[p.id,p]));for(const p of incoming){const o=m.get(p.id);if(!o||p.t>o.t)m.set(p.id,p)}commit([...m.values()],"Copia combinada")};
-$("#replace").onclick=()=>{$("#imp").close();commit(incoming,"Despensa reemplazada")};
+$("#replace").onclick=()=>{$("#imp").close();const now=new Map(items.map(p=>[p.id,p])),ids=new Set(incoming.map(p=>p.id));commit([...incoming.map(p=>({...p,t:stamp(now.get(p.id))})),...items.filter(p=>!ids.has(p.id)).map(p=>p.borrado?p:{...p,borrado:true,t:stamp(p)})],"Despensa reemplazada")};
+
+/* ---------- Sincronización de la casa ---------- */
+// Estos datos solo identifican el proyecto. Lo que protege la despensa es el código de casa y las reglas de Firebase.
+const CLOUD=null;
+const SKEY="despensa-sesion";
+let ses=null,syncing=false,again=false,syncT,lastSync=0,syncErr="";
+try{ses=JSON.parse(localStorage.getItem(SKEY))}catch{}
+const setSes=s=>{ses=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}};
+const syncText=()=>syncErr||(lastSync?"Al día. Última vez: "+new Date(lastSync).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+".":"Pendiente de sincronizar.");
+const showSync=()=>{const s=$("#sync");if(s)s.textContent=syncText()};
+async function call(url,opt={}){
+  const c=new AbortController,to=setTimeout(()=>c.abort(),15000);
+  try{const r=await fetch(url,{...opt,signal:c.signal,cache:"no-store"}),d=await r.json().catch(()=>null);if(!r.ok){const e=Error(String(d?.error?.message||d?.error||r.status));e.status=r.status;throw e}return d}finally{clearTimeout(to)}
+}
+const post=(url,body)=>call(url+"?key="+CLOUD.apiKey,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+const AUTH="https://identitytoolkit.googleapis.com/v1/accounts:";
+async function login(code){const d=await post(AUTH+"signInWithPassword",{email:CLOUD.email,password:code,returnSecureToken:true});setSes({id:d.idToken,re:d.refreshToken,exp:Date.now()+d.expiresIn*1000})}
+async function token(force){
+  if(!force&&ses.exp-Date.now()>60000)return ses.id;
+  const d=await post("https://securetoken.googleapis.com/v1/token",{grant_type:"refresh_token",refresh_token:ses.re});
+  if(!ses)throw Error("sin sesión");
+  setSes({id:d.id_token,re:d.refresh_token,exp:Date.now()+d.expires_in*1000});return ses.id;
+}
+const codeError=e=>/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message)?"Ese código no es correcto.":/TOO_MANY_ATTEMPTS/.test(e.message)?"Demasiados intentos. Espera unos minutos.":/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET/.test(e.message)?"El código nuevo es demasiado débil.":e.status?"No se ha podido entrar ("+e.message+").":"No hay conexión. Inténtalo cuando tengas internet.";
+function gate(msg=""){const on=!!CLOUD&&!ses;$("#gate").hidden=!on;for(const s of["header","main","nav"])$(s).inert=on;if(on)$("#gerr").textContent=msg}
+function kicked(){setSes(null);document.querySelectorAll("dialog[open]").forEach(d=>d.close());gate("El código de casa ha cambiado. Mete el nuevo.")}
+function soon(){if(CLOUD&&ses){clearTimeout(syncT);syncT=setTimeout(sync,600)}}
+const same=(a,b)=>["nombre","cantidad","estado","estante","tipo","borrado","t"].every(k=>a[k]===b[k]);
+async function sync(retry=true){
+  if(!CLOUD||!ses)return;
+  if(syncing){again=true;return}
+  syncing=true;let redo=false;
+  try{
+    const url=CLOUD.databaseURL+"/casa/productos.json?auth=";
+    const got=await call(url+await token());
+    if(!ses)return;
+    const remote=new Map(clean(Object.entries(got||{}).map(([id,p])=>({...p,id})),true).map(p=>[p.id,p]));
+    // Gana el cambio más reciente de cada producto; en empate, lo que ya está en la nube.
+    let changed=false;const local=new Map(items.map(p=>[p.id,p]));
+    for(const p of remote.values()){const o=local.get(p.id);if(!o||p.t>=o.t&&!same(o,p)){local.set(p.id,p);changed=true}}
+    if(changed){items=[...local.values()];save(true);if(view!=="asistente")render()}
+    const up=items.filter(p=>!remote.has(p.id)||p.t>remote.get(p.id).t);
+    if(up.length)await call(url+await token(),{method:"PATCH",body:JSON.stringify(Object.fromEntries(up.map(({id,...p})=>[id,p])))});
+    lastSync=Date.now();syncErr="";
+  }catch(e){
+    if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.message))kicked();
+    else if(e.status===401&&retry&&ses){ses.exp=0;redo=true}
+    else syncErr=e.status?"No se ha podido sincronizar ("+e.message+"). Tus cambios están guardados en este móvil.":"Sin conexión. Los cambios se subirán al volver internet.";
+  }finally{syncing=false;showSync()}
+  if(redo)return sync(false);
+  if(again){again=false;soon()}
+}
+async function leave(){
+  await sync();
+  if(!confirm(syncErr?"Hay cambios que quizá no se han subido y se perderían. ¿Salir y borrar la despensa de este móvil?":"¿Salir y borrar la despensa de este móvil? En los demás seguirá igual."))return;
+  clearTimeout(syncT);setSes(null);items=[];log=[];lastSync=0;save(true);render();gate();
+}
+$("#see").onchange=e=>$("#code").type=e.target.checked?"text":"password";
+$("#gform").onsubmit=async e=>{
+  e.preventDefault();const b=$("#enter");b.disabled=true;b.textContent="Entrando…";$("#gerr").textContent="";
+  try{await login($("#code").value.trim());$("#gform").reset();$("#code").type="password";gate();render();sync()}catch(x){$("#gerr").textContent=codeError(x)}
+  b.disabled=false;b.textContent="Entrar";
+};
+$("#cform").onsubmit=async e=>{
+  e.preventDefault();const f=e.target.elements,b=e.submitter;b.disabled=true;$("#cerr").textContent="";
+  try{await login(f.a.value.trim());const n=f.b.value.trim();await post(AUTH+"update",{idToken:ses.id,password:n,returnSecureToken:true});await login(n);$("#chg").close();toast("Código cambiado")}catch(x){$("#cerr").textContent=codeError(x)}
+  b.disabled=false;
+};
+if(CLOUD){
+  const wake=()=>{if(document.visibilityState==="visible")sync()};
+  document.addEventListener("visibilitychange",wake);addEventListener("online",wake);setInterval(wake,10000);
+}
 
 /* ---------- Asistente ---------- */
 const AIKEY="despensa-clave-ia",MODEL="claude-haiku-5-5",GROQ="openai/gpt-oss-120b";
@@ -241,8 +339,8 @@ function applyChanges(list){
   const m=new Map(items.map(p=>[p.id,p])),before=new Map,done=[];
   for(const c of list){
     const old=c.id?m.get(c.id):null;
-    if(c.borrar){if(!old||old.borrado)continue;before.has(old.id)||before.set(old.id,old);m.set(old.id,{...old,borrado:true,t:Date.now()});done.push("Eliminado: "+old.nombre);continue}
-    const [p]=clean([{...(old||{}),...c,id:old?old.id:newId(),t:Date.now(),borrado:false}]);
+    if(c.borrar){if(!old||old.borrado)continue;before.has(old.id)||before.set(old.id,old);m.set(old.id,{...old,borrado:true,t:stamp(old)});done.push("Eliminado: "+old.nombre);continue}
+    const [p]=clean([{...(old||{}),...c,id:old?old.id:newId(),t:stamp(old),borrado:false}],true);
     if(!p)continue;
     if(old&&!old.borrado&&["nombre","cantidad","estado","estante","tipo"].every(k=>old[k]===p[k]))continue;
     before.has(p.id)||before.set(p.id,old);m.set(p.id,p);
@@ -251,7 +349,7 @@ function applyChanges(list){
   }
   if(!done.length)return{done};
   items=[...m.values()];save();
-  return{done,undo(){items=items.flatMap(p=>!before.has(p.id)?[p]:before.get(p.id)?[{...before.get(p.id),t:Date.now()}]:[{...p,borrado:true,t:Date.now()}]);save()}};
+  return{done,undo(){items=items.flatMap(p=>!before.has(p.id)?[p]:before.get(p.id)?[{...before.get(p.id),t:stamp(p)}]:[{...p,borrado:true,t:stamp(p)}]);save()}};
 }
 
 // Modo básico: entiende frases sencillas en el propio móvil, sin conexión.
@@ -406,7 +504,7 @@ function renderAsk(m){
       :[el("label",{},"Clave de API",inp),el("button",{className:"btn main",textContent:"Guardar clave",onclick:()=>{const v=inp.value.trim();if(!/^(gsk_|sk-ant-)/.test(v))return toast("La clave debe empezar por gsk_ o sk-ant-");try{localStorage.setItem(AIKEY,v)}catch{return toast("No se ha podido guardar")}render();toast("IA activada")}})])));
 }
 
-render();
+render();gate();sync();
 navigator.storage?.persist?.().catch(()=>{});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>

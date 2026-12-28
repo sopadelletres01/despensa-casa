@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "casa": {
+      ".read": "auth != null && auth.token.email === 'casa@despensa.example'",
+      "productos": {
+        "$id": {
+          ".write": "auth != null && auth.token.email === 'casa@despensa.example' && newData.exists() && (!data.exists() || newData.child('t').val() >= data.child('t').val())",
+          ".validate": "newData.hasChildren(['nombre', 't']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('t').isNumber()"
+        }
+      }
+    }
+  }
+}
