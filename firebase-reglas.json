@@ -10,6 +10,12 @@
           ".validate": "newData.hasChildren(['nombre', 't']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('t').isNumber()"
         }
       },
+      "lugares": {
+        "$id": {
+          ".write": "auth != null && auth.token.email === 'casa@despensa.example' && newData.exists() && (!data.exists() || newData.child('t').val() >= data.child('t').val())",
+          ".validate": "newData.hasChildren(['id', 'nombre', 't']) && newData.child('id').isString() && newData.child('nombre').isString() && newData.child('nombre').val().length <= 40 && newData.child('t').isNumber()"
+        }
+      },
       "historial": {
         "$id": {
           ".write": "auth != null && auth.token.email === 'casa@despensa.example' && newData.exists() && !data.exists()",

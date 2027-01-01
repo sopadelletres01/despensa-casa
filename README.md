@@ -18,6 +18,10 @@ Se pide una vez por móvil. Es la contraseña de la única cuenta de Firebase (`
 
 La versión sin base de datos está en la rama `main`.
 
+## Armarios y estantes
+
+Hay dos niveles: armario y estante. Se guardan en `casa/lugares`; un lugar con `de` vacío es un armario. El campo `estante` de cada producto es el id de su lugar, sea un estante o directamente un armario.
+
 ## Historial
 
 Cada acción guarda quién, qué y cuándo en `casa/historial`. El nombre lo pone cada móvil, así que es orientativo: todos comparten la misma cuenta. Las reglas no dejan modificar ni borrar lo ya guardado. Al cambiar `firebase-reglas.json` hay que publicarlo a mano en Firebase.
