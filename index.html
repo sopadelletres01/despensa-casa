@@ -18,17 +18,19 @@
 @media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1f2723;--ink:#eaf1ec;--soft:#a3b2a9;--line:#33403a;--main:#7fcba5;--onmain:#0e1c15;--shelf:#b98a54;--ok:#7fcba5;--low:#f3cd74;--lowbg:#43361a;--out:#ffa297;--outbg:#4a2520}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;padding:0 16px calc(96px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-main,header>*,#tools2{max-width:640px;margin-inline:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;--st:0px;--sb:0px;--sx:max(16px,calc((100vw - 640px)/2));position:relative;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+/* Solo la app instalada llega a los bordes de la pantalla; en el navegador ya hay barras encima y debajo. */
+.app body{--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 var(--sx) 76px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--main);outline-offset:2px}
-header{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+header{flex:none;background:var(--bg);padding:calc(12px + var(--st)) var(--sx) 8px;border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:30px;margin:0;letter-spacing:-.02em}
 .add{border:0;background:var(--main);color:var(--onmain);border-radius:22px;min-height:44px;padding:0 18px;font-weight:650}
 #q,#hq{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;display:block;-webkit-appearance:none}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 2px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px}
 .chips [aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--onmain)}
 section h2{font-size:17px;margin:20px 2px 8px;display:flex;justify-content:space-between}
@@ -50,16 +52,17 @@ li:first-child{border-top:0}
 .empty{text-align:center;color:var(--soft);padding:48px 16px}
 .panel{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
 .panel h2{font-size:18px;margin:0 0 4px}.panel p{margin:0;color:var(--soft);font-size:16px}
-nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--sb)}
 nav button{flex:1;max-width:160px;padding:0 2px;min-height:58px;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600}
 nav [aria-current]{color:var(--main);box-shadow:inset 0 3px var(--main)}
-dialog{border:0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
+dialog{border:0;padding:20px 18px calc(20px + var(--sb));background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 6px;font-size:22px}
 label{display:block;font-size:15px;color:var(--soft);margin-top:12px}
-label input,label select{display:block;width:100%;min-height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}
+select{-webkit-appearance:none;appearance:none;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237d8f85' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center!important;padding-right:32px!important;text-overflow:ellipsis}
+label input,label select{display:block;width:100%;height:48px;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:4;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px}
+#toast{position:absolute;left:16px;right:16px;bottom:calc(70px + var(--sb));z-index:4;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;justify-content:space-between;min-height:52px}
 #toast button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px}
 .ask textarea{display:block;width:100%;min-height:112px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:12px 14px;font:inherit;resize:vertical}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -71,31 +74,33 @@ label input,label select{display:block;width:100%;min-height:48px;margin-top:4px
 .msg .done li{display:list-item;min-height:0;padding:2px 0;border:0}
 details summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}
 details p+p{margin-top:8px}
-#gate{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(48px + env(safe-area-inset-top)) 24px 24px}
+#gate{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(48px + var(--st)) 24px 24px}
 #gate form{max-width:400px;margin:auto}#gate img{border-radius:20px;margin-bottom:14px}
-.show{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.show input{width:22px;min-height:22px;margin:0;accent-color:var(--main)}
+.show{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.show input{width:22px;height:22px;margin:0;accent-color:var(--main)}
 [role=alert]{color:var(--out);margin:8px 0 0}[role=alert]:empty{display:none}
-.sort{display:flex;align-items:center;gap:10px;margin-top:8px}.sort select{width:auto;flex:1;min-height:44px;margin:0;font-size:16px}
+.find{display:flex;gap:8px;margin-top:10px}.find #q{margin:0;flex:1;min-width:0}#sort{flex:none;width:136px;min-height:44px;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:0 12px;font-size:15px}
+.armrow{display:flex;align-items:center;gap:8px}.armrow .chips{flex:1;min-width:0}.armrow .link{flex:none;padding:6px 0 0;font-size:15px}
 .ev{display:block;padding:10px 14px;min-height:0}.ev p{margin:0;overflow-wrap:anywhere}.ev small{color:var(--soft);font-size:14px}
-.lab{display:flex;align-items:center;justify-content:space-between;color:var(--soft);font-size:14px;margin:8px 2px 0;min-height:28px}
-.lab button,.link{border:0;background:none;color:var(--main);font-weight:650;min-height:44px;padding:0 2px}.lab button{margin:-8px 0}
-.lab+.chips{padding-top:4px}
-.chips.l2 button{border-radius:10px}.chips.l2 [aria-pressed=true]{background:var(--card);color:var(--main);border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);font-weight:650}
+.link{border:0;background:none;color:var(--main);font-weight:650;min-height:44px;padding:0 2px}
+.chips.l2 button{border-radius:10px;min-height:38px}.chips.l2 [aria-pressed=true]{background:var(--card);color:var(--main);border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main);font-weight:650}
 .arm{background:var(--card);border-radius:14px;margin-top:14px;padding:4px 6px 4px 14px}.arm>div{display:flex;align-items:center;gap:8px;min-height:52px}
 .arm .s{border-top:1px solid var(--line);padding-left:14px}.arm strong,.arm .s span{flex:1;min-width:0;overflow-wrap:anywhere}.arm strong{font-size:18px}.arm small{color:var(--soft);font-size:15px}
 .dots{border:0;background:none;color:var(--soft);font-size:22px;width:44px;height:44px;flex:none}.arm .link{display:block;width:100%;text-align:left;padding-left:14px;border-top:1px solid var(--line)}
+/* Móvil tumbado: no cabe todo fijo, así que se desplaza la página entera. */
+@media(max-height:460px){body{height:auto;min-height:100dvh;overflow:visible}main{overflow:visible}nav{position:sticky;bottom:0}}
 </style>
+<script>if(navigator.standalone||matchMedia("(display-mode:standalone)").matches)document.documentElement.classList.add("app")</script>
 </head>
 <body>
 <header>
   <button class="link" id="back" hidden>‹ Despensa</button>
   <div class="top"><h1 id="title">Despensa</h1><button class="add" id="add">Añadir</button></div>
-  <div id="tools"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"></div>
+  <div id="tools"><div class="find"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
+      <select id="sort" aria-label="Ordenar"><option value="estante">Por estante</option><option value="az">De la A a la Z</option><option value="reciente">Últimos cambios</option></select></div>
+    <div class="armrow"><div class="chips" id="chips" role="group" aria-label="Armario"></div><button class="link" id="manage">Gestionar</button></div>
+    <div id="l2"><div class="chips l2" id="chips2" role="group" aria-label="Estante"></div></div></div>
   <div id="htools" hidden><input id="hq" type="search" placeholder="Buscar en el historial" aria-label="Buscar en el historial" autocomplete="off"><div class="chips" id="hchips"></div></div>
 </header>
-<div id="tools2"><div class="lab"><span>Armario</span><button id="manage">Gestionar</button></div><div class="chips" id="chips"></div>
-  <div id="l2"><div class="lab"><span>Estante</span></div><div class="chips l2" id="chips2"></div></div>
-  <label class="sort">Ordenar <select id="sort"><option value="estante">Por estante</option><option value="az">De la A a la Z</option><option value="reciente">Últimos cambios</option></select></label></div>
 <main id="main"></main>
 <nav aria-label="Secciones"><button data-v="despensa">Despensa</button><button data-v="compra" id="navc">Compra</button><button data-v="asistente">Asistente</button><button data-v="historial">Historial</button><button data-v="copia">Copia</button></nav>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
@@ -295,13 +300,13 @@ function render(){
   document.querySelectorAll("nav button").forEach(b=>b.dataset.v===(view==="armarios"?"despensa":view)?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   $("#navc").textContent=need.length?`Compra (${need.length})`:"Compra";
   $("#title").textContent={despensa:"Despensa",compra:"Compra",copia:"Copia",asistente:"Asistente",historial:"Historial",armarios:"Armarios"}[view];
-  $("#tools").hidden=view!=="despensa";$("#tools2").hidden=view!=="despensa";$("#back").hidden=view!=="armarios";$("#htools").hidden=view!=="historial";$("#add").hidden=!["despensa","compra","armarios"].includes(view);
+  $("#tools").hidden=view!=="despensa";$("#back").hidden=view!=="armarios";$("#htools").hidden=view!=="historial";$("#add").hidden=!["despensa","compra","armarios"].includes(view);
   if(view!=="asistente")stopRec();
-  m.replaceChildren();
+  const y=m.scrollTop;m.replaceChildren();
   if(view==="despensa"){
     const as=armarios();if(!as.some(a=>a.id===arm))arm=shelf="";
     const ss=arm?hijos(arm):[];if(!ss.some(s=>s.id===shelf))shelf="";
-    const chip=(t,on,fn)=>el("button",{textContent:t,"aria-pressed":String(on),onclick:()=>{fn();render()}});
+    const chip=(t,on,fn)=>el("button",{textContent:t,"aria-pressed":String(on),onclick:()=>{fn();render();top0()}});
     $("#chips").replaceChildren(...[{id:"",nombre:"Todo"},...as].map(a=>chip(a.nombre,a.id===arm,()=>{arm=a.id;shelf=""})));
     $("#l2").hidden=!ss.length;$("#chips2").replaceChildren(...[{id:"",nombre:"Todos"},...ss].map(s=>chip(s.nombre,s.id===shelf,()=>shelf=s.id)));
     const q=norm($("#q").value.trim());let any=false;
@@ -330,10 +335,12 @@ function render(){
       :el("div",{className:"panel"},el("p",{textContent:"Los datos se guardan solo en este móvil. Exporta una copia de vez en cuando."})));
   }
   if(f)[...document.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f)?.focus({preventScroll:true});
+  m.scrollTop=y;
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;recent=null;render();scrollTo(0,0);if(view==="historial")loadHist()});
-$("#q").oninput=render;
-$("#manage").onclick=()=>{view="armarios";render();scrollTo(0,0)};$("#back").onclick=()=>{view="despensa";render();scrollTo(0,0)};
+const top0=()=>{$("#main").scrollTop=0};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;recent=null;render();top0();if(view==="historial")loadHist()});
+$("#q").oninput=()=>{render();top0()};
+$("#manage").onclick=()=>{view="armarios";render();top0()};$("#back").onclick=()=>{view="despensa";render();top0()};
 $("#up").onclick=()=>moveLug(-1);$("#down").onclick=()=>moveLug(1);
 $("#lform").onsubmit=e=>{
   e.preventDefault();const n=e.target.elements.n.value.trim();if(!n)return;
@@ -353,7 +360,7 @@ $("#ldel").onclick=()=>{
   $("#mov").showModal();
 };
 $("#sort").value=sort;if(!$("#sort").value)$("#sort").value=sort="estante";
-$("#sort").onchange=e=>{sort=e.target.value;recent=null;try{localStorage.setItem(SORTKEY,sort)}catch{}render();scrollTo(0,0)};
+$("#sort").onchange=e=>{sort=e.target.value;recent=null;try{localStorage.setItem(SORTKEY,sort)}catch{}render();top0()};
 
 const F=$("#form").elements;
 function openEdit(p){
@@ -375,6 +382,11 @@ $("#form").onsubmit=e=>{
   else commit([...items,{id:Date.now().toString(36)+Math.random().toString(36).slice(2,10),...v,t:Date.now()}],nombre+": añadido");
 };
 $("#del").onclick=()=>{const p=editing;$("#edit").close();patch(p.id,{borrado:true},p.nombre+": eliminado")};
+// iOS mueve la página para enseñar el campo y a veces no la devuelve a su sitio al cerrar el teclado.
+const typing=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||"")&&!/^(checkbox|file)$/.test(document.activeElement.type);
+function settle(){for(const ms of[0,120,350,700])setTimeout(()=>{if(!typing()&&(window.visualViewport?.scale||1)<1.01&&innerHeight>460)scrollTo(0,0)},ms)}
+document.addEventListener("focusout",settle);window.visualViewport?.addEventListener("resize",settle);
+document.querySelectorAll("dialog").forEach(d=>{const close=d.close.bind(d);d.close=v=>{if(d.contains(document.activeElement))document.activeElement.blur();close(v);settle()};d.addEventListener("close",()=>{if(typing())document.activeElement.blur();settle()})});
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
 async function exportar(){
