@@ -18,6 +18,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1f2723;--ink:#eaf1ec;--soft:#a3b2a9;--line:#33403a;--main:#7fcba5;--onmain:#0e1c15;--shelf:#b98a54;--ok:#7fcba5;--low:#f3cd74;--lowbg:#43361a;--out:#ffa297;--outbg:#4a2520}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
+html{overflow-x:clip}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 ui-rounded,-apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%;--st:0px;--sb:0px;--sx:max(16px,calc((100vw - 640px)/2));position:relative;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
 /* Solo la app instalada llega a los bordes de la pantalla; en el navegador ya hay barras encima y debajo. */
 .app body{--st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
@@ -52,9 +53,10 @@ li:first-child{border-top:0}
 .empty{text-align:center;color:var(--soft);padding:48px 16px}
 .panel{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
 .panel h2{font-size:18px;margin:0 0 4px}.panel p{margin:0;color:var(--soft);font-size:16px}
-nav{flex:none;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--sb)}
+nav{flex:none;position:relative;z-index:3;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:var(--sb)}
 nav button{flex:1;max-width:160px;padding:0 2px;min-height:58px;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600}
-nav [aria-current]{color:var(--main);box-shadow:inset 0 3px var(--main)}
+nav [aria-current]{color:var(--main)}
+nav::before{content:"";position:absolute;top:-1px;height:3px;background:var(--main);--w:min(160px,20%);width:var(--w);left:calc(50% + (var(--i,0) - 2.5)*var(--w));transition:left .26s cubic-bezier(.25,.8,.3,1)}nav.drag::before{transition:none}
 dialog{border:0;padding:20px 18px calc(20px + var(--sb));background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 6px;font-size:22px}
@@ -92,7 +94,7 @@ details p+p{margin-top:8px}
    con margen de sobra al final para que nada quede detrás de la barra del navegador. */
 .arriba body{--ex:calc(100lvh - 100svh);height:100lvh;overflow:visible;overflow-x:clip}
 .arriba nav{order:-1;position:sticky;top:0;z-index:3;border-top:0;border-bottom:1px solid var(--line)}
-.arriba nav button{min-height:46px}.arriba nav [aria-current]{box-shadow:inset 0 -3px var(--main)}
+.arriba nav button{min-height:46px}.arriba nav::before{top:auto;bottom:-1px}
 .arriba header{position:sticky;top:47px;z-index:2;padding-top:8px}.arriba h1{font-size:24px}
 .arriba main{padding-bottom:calc(76px + var(--ex))}
 .arriba #toast{bottom:calc(16px + var(--ex))}
@@ -349,34 +351,76 @@ function render(){
   m.scrollTop=y;
 }
 const top0=()=>{$("#main").scrollTop=0};
-function go(v){view=v;recent=null;render();top0();if(v==="historial")loadHist()}
+const TABS=[...document.querySelectorAll("nav button")].map(b=>b.dataset.v),tabOf=v=>TABS.indexOf(v==="armarios"?"despensa":v);
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+/* Paso entre páginas. La página que se va (cabecera y lista) se queda en pantalla y la nueva se dibuja pegada a su lado;
+   se mueven juntas. La lista que se va no se saca del documento, para no cortar el gesto del dedo. */
+let trip=null;
+const line=(i,drag)=>{const n=$("nav");n.classList.toggle("drag",!!drag);n.style.setProperty("--i",i)};
+function begin(to,dir){ // dir 1: la nueva entra por la derecha; -1: por la izquierda
+  finish();
+  const head=$("header"),old=$("#main"),W=innerWidth,base=document.body.getBoundingClientRect(),hr=head.getBoundingClientRect(),mr=old.getBoundingClientRect();
+  const ghost=head.cloneNode(true),pin=(e,b)=>Object.assign(e.style,{position:"absolute",left:0,margin:0,width:b.width+"px",height:b.height+"px",top:b.top-base.top+"px"});
+  for(const q of["#q","#hq","#sort"])ghost.querySelector(q).value=$(q).value;
+  ghost.inert=true;pin(ghost,hr);document.body.append(ghost);
+  for(const q of["#chips","#chips2","#hchips"])ghost.querySelector(q).scrollLeft=$(q).scrollLeft;
+  const y=old.scrollTop;pin(old,mr);old.style.flex="none";old.removeAttribute("id");old.ariaHidden="true";old.scrollTop=y;
+  const main=document.createElement("main");main.id="main";old.after(main);
+  trip={from:view,to,dir,W,head,ghost,old,main,recent,y,i:tabOf(view),j:tabOf(to)};
+  view=to;recent=null;render();move(0);
+}
+function move(dx,ms=0){
+  const t=trip,tr=ms?`transform ${ms}ms cubic-bezier(.25,.8,.3,1)`:"none";
+  for(const e of[t.ghost,t.old]){e.style.transition=tr;e.style.transform=`translate3d(${dx}px,0,0)`}
+  for(const e of[t.head,t.main]){e.style.transition=tr;e.style.transform=`translate3d(${dx+t.dir*t.W}px,0,0)`}
+  line(t.i+(t.j-t.i)*Math.min(1,Math.abs(dx)/t.W),!ms);
+}
+function end(ok){ // termina el viaje (ok) o vuelve a la página de antes
+  const t=trip;t.ok=ok;t.old.style.pointerEvents="none";void t.main.offsetWidth;move(ok?-t.dir*t.W:0,260);t.timer=setTimeout(finish,270);
+}
+function finish(){
+  const t=trip;if(!t)return;trip=null;clearTimeout(t.timer);t.ghost.remove();t.head.style.transform=t.head.style.transition="";
+  if(t.ok){t.old.remove();t.main.style.transform=t.main.style.transition=""}
+  else{t.main.remove();t.old.removeAttribute("style");t.old.ariaHidden=null;t.old.id="main";t.old.scrollTop=t.y;view=t.from;recent=t.recent;render()}
+  line(tabOf(view));if(t.ok&&view==="historial")loadHist();
+}
+function go(v,dir){
+  finish();if(v===view){top0();return}
+  document.activeElement?.blur?.();
+  if(calm.matches||innerHeight<=460){view=v;recent=null;render();top0();line(tabOf(v));if(v==="historial")loadHist();return}
+  begin(v,dir||(tabOf(v)>tabOf(view)?1:-1));end(true);
+}
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-/* Deslizar entre pestañas: solo si el gesto es claramente horizontal. Los bordes se dejan para el gesto de «atrás» del iPhone. */
+/* Deslizar: solo si el gesto es claramente horizontal. Los bordes se dejan para el gesto de «atrás» del iPhone. */
 {
-  const m=$("#main"),tabs=[...document.querySelectorAll("nav button")].map(b=>b.dataset.v),calm=matchMedia("(prefers-reduced-motion:reduce)");
   let s=null;
-  const next=dx=>view==="armarios"?(dx>0?"despensa":""):tabs[tabs.indexOf(view)+(dx<0?1:-1)]||"";
-  const slide=(from,fade)=>{m.style.transform="";if(!calm.matches)m.animate([{transform:`translateX(${from}px)`,opacity:fade?0:1},{transform:"none",opacity:1}],{duration:190,easing:"ease-out"})};
-  m.addEventListener("touchstart",e=>{
-    if(s?.on)slide(s.dx);s=null;const t=e.touches[0];
-    if(e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24||e.target===document.activeElement||document.querySelector("dialog[open]"))return;
-    s={x:t.clientX,y:t.clientY,t:e.timeStamp,dx:0,on:false};
+  const next=dx=>view==="armarios"?(dx>0?"despensa":""):TABS[tabOf(view)+(dx<0?1:-1)]||"";
+  const tug=(dx,ms)=>{for(const e of[$("header"),$("#main")]){e.style.transition=ms?`transform ${ms}ms ease-out`:"none";e.style.transform=dx?`translate3d(${dx}px,0,0)`:""}};
+  const stop=ok=>{const o=s;s=null;if(!o?.on)return;if(o.edge)tug(0,200);else if(trip)end(ok)};
+  document.addEventListener("touchstart",e=>{
+    if(s){stop(false);return}
+    const t=e.touches[0],was=!!trip;finish(); // si aún se estaba moviendo, se da por terminado y vale el gesto nuevo
+    if(!e.target.isConnected||e.touches.length>1||!(e.target.closest?.("main")||was&&t.clientY>$("#main").getBoundingClientRect().top)||t.clientX<24||t.clientX>innerWidth-24||innerHeight<=460||typing()&&e.target===document.activeElement||document.querySelector("dialog[open]")||!$("#gate").hidden)return;
+    s={x:t.clientX,y:t.clientY,t:e.timeStamp,dx:0};
   },{passive:true});
-  m.addEventListener("touchmove",e=>{
-    if(!s)return;if(e.touches.length>1){if(s.on)slide(s.dx);s=null;return}
+  document.addEventListener("touchmove",e=>{
+    if(!s)return;if(e.touches.length>1)return stop(false);
     const dx=e.touches[0].clientX-s.x,dy=e.touches[0].clientY-s.y;
-    if(!s.on){if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;if(Math.abs(dx)<Math.abs(dy)*1.5){s=null;return}s.on=true}
-    s.dx=next(dx)?dx:dx/5;if(!calm.matches)m.style.transform=`translateX(${s.dx}px)`;
+    if(!s.on){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;
+      if(Math.abs(dx)<Math.abs(dy)*1.5){s=null;return}
+      finish();s.on=true;s.sg=Math.sign(dx);const to=next(dx);s.x+=s.sg*10;
+      document.activeElement?.blur?.();
+      if(to)begin(to,-s.sg);else s.edge=true;
+    }
+    s.dx=s.sg*Math.max(0,s.sg*(e.touches[0].clientX-s.x));
+    if(s.edge)tug(s.dx/5);else if(trip)move(calm.matches?0:s.dx);
   },{passive:true});
-  m.addEventListener("touchend",e=>{
-    if(!s)return;const{on,dx,t}=s;s=null;if(!on)return;
-    const a=Math.abs(dx),to=next(dx);
-    if(to&&(a>innerWidth*.28||a>40&&a/(e.timeStamp-t)>.4)){document.activeElement?.blur?.();go(to);slide(dx<0?innerWidth*.4:-innerWidth*.4,true)}else slide(dx);
-  });
-  m.addEventListener("touchcancel",()=>{if(s?.on)slide(s.dx);s=null});
+  document.addEventListener("touchend",e=>{if(s){const a=Math.abs(s.dx);stop(a>innerWidth*.3||a>30&&a/(e.timeStamp-s.t)>.35)}});
+  document.addEventListener("touchcancel",()=>stop(false));
 }
 $("#q").oninput=()=>{render();top0()};
-$("#manage").onclick=()=>{view="armarios";render();top0()};$("#back").onclick=()=>{view="despensa";render();top0()};
+$("#manage").onclick=()=>go("armarios",1);$("#back").onclick=()=>go("despensa",-1);
 $("#up").onclick=()=>moveLug(-1);$("#down").onclick=()=>moveLug(1);
 $("#lform").onsubmit=e=>{
   e.preventDefault();const n=e.target.elements.n.value.trim();if(!n)return;
@@ -509,7 +553,7 @@ async function sync(retry=true){
 async function leave(){
   flush=true;await sync();flush=false;
   if(!confirm(syncErr||pend.length||lErr?"Hay cambios que quizá no se han subido y se perderían. ¿Salir y borrar la despensa de este móvil?":"¿Salir y borrar la despensa de este móvil? En los demás seguirá igual."))return;
-  clearTimeout(syncT);setSes(null);items=[];lugares=[];arm=shelf="";log=[];pend=[];hist=[];hAt=0;lastSync=0;who="";try{localStorage.removeItem(NKEY)}catch{}saveHist();save(true);view="despensa";render();gate();
+  clearTimeout(syncT);setSes(null);items=[];lugares=[];arm=shelf="";log=[];pend=[];hist=[];hAt=0;lastSync=0;who="";try{localStorage.removeItem(NKEY)}catch{}saveHist();save(true);finish();view="despensa";render();line(0);gate();
 }
 $("#see").onchange=e=>$("#code").type=e.target.checked?"text":"password";
 $("#gform").onsubmit=async e=>{
@@ -808,7 +852,7 @@ function renderAsk(m){
 }
 
 if(ensure())save(true);
-render();gate();sync();
+render();line(tabOf(view));gate();sync();
 if(CLOUD&&ses&&!who)askWho();
 navigator.storage?.persist?.().catch(()=>{});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
