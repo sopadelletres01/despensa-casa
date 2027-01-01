@@ -18,6 +18,10 @@ Se pide una vez por móvil. Es la contraseña de la única cuenta de Firebase (`
 
 La versión sin base de datos está en la rama `main`.
 
+## Historial
+
+Cada acción guarda quién, qué y cuándo en `casa/historial`. El nombre lo pone cada móvil, así que es orientativo: todos comparten la misma cuenta. Las reglas no dejan modificar ni borrar lo ya guardado. Al cambiar `firebase-reglas.json` hay que publicarlo a mano en Firebase.
+
 ## Asistente
 
 La pestaña Asistente acepta órdenes en bloque y preguntas, dictadas o escritas. Sin clave usa un modo básico que funciona sin conexión. Con una clave de Groq (gratuita) o de la API de Claude, guardada solo en el móvil, entiende lenguaje libre. No pongas nunca la clave en este repositorio.

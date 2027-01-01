@@ -9,6 +9,12 @@
           ".write": "auth != null && auth.token.email === 'casa@despensa.example' && newData.exists() && (!data.exists() || newData.child('t').val() >= data.child('t').val())",
           ".validate": "newData.hasChildren(['nombre', 't']) && newData.child('nombre').isString() && newData.child('nombre').val().length <= 80 && newData.child('t').isNumber()"
         }
+      },
+      "historial": {
+        "$id": {
+          ".write": "auth != null && auth.token.email === 'casa@despensa.example' && newData.exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['t', 'q', 'p', 'n']) && newData.child('t').isNumber() && newData.child('q').isString() && newData.child('q').val().length <= 30 && newData.child('n').isString() && newData.child('n').val().length <= 80"
+        }
       }
     }
   }

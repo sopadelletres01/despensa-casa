@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:2;background:var(--bg);margin:0 -16px;paddi
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 h1{font-size:30px;margin:0;letter-spacing:-.02em}
 .add{border:0;background:var(--main);color:var(--onmain);border-radius:22px;min-height:44px;padding:0 18px;font-weight:650}
-#q{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;display:block;-webkit-appearance:none}
+#q,#hq{width:100%;min-height:44px;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;display:block;-webkit-appearance:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
 .chips button{flex:none;min-height:40px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:0 14px;font-size:15px}
 .chips [aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--onmain)}
@@ -51,7 +51,7 @@ li:first-child{border-top:0}
 .panel{background:var(--card);border-radius:14px;padding:16px;margin-top:14px}
 .panel h2{font-size:18px;margin:0 0 4px}.panel p{margin:0;color:var(--soft);font-size:16px}
 nav{position:fixed;inset:auto 0 0;z-index:3;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;max-width:160px;padding:0 2px;min-height:58px;border:0;background:none;color:var(--soft);font-size:15px;font-weight:600}
+nav button{flex:1;max-width:160px;padding:0 2px;min-height:58px;border:0;background:none;color:var(--soft);font-size:13px;font-weight:600}
 nav [aria-current]{color:var(--main);box-shadow:inset 0 3px var(--main)}
 dialog{border:0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:20px 20px 0 0;max-height:92dvh;overflow:auto}
 dialog::backdrop{background:#0008}
@@ -75,23 +75,34 @@ details p+p{margin-top:8px}
 #gate form{max-width:400px;margin:auto}#gate img{border-radius:20px;margin-bottom:14px}
 .show{display:flex;align-items:center;gap:10px;min-height:44px;margin:0}.show input{width:22px;min-height:22px;margin:0;accent-color:var(--main)}
 [role=alert]{color:var(--out);margin:8px 0 0}[role=alert]:empty{display:none}
+.sort{display:flex;align-items:center;gap:10px;margin-top:8px}.sort select{width:auto;flex:1;min-height:44px;margin:0;font-size:16px}
+.ev{display:block;padding:10px 14px;min-height:0}.ev p{margin:0;overflow-wrap:anywhere}.ev small{color:var(--soft);font-size:14px}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1 id="title">Despensa</h1><button class="add" id="add">Añadir</button></div>
-  <div id="tools"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"><div class="chips" id="chips"></div></div>
+  <div id="tools"><input id="q" type="search" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off"><div class="chips" id="chips"></div>
+    <label class="sort">Ordenar <select id="sort"><option value="estante">Por estante</option><option value="az">De la A a la Z</option><option value="reciente">Últimos cambios</option></select></label></div>
+  <div id="htools" hidden><input id="hq" type="search" placeholder="Buscar en el historial" aria-label="Buscar en el historial" autocomplete="off"><div class="chips" id="hchips"></div></div>
 </header>
 <main id="main"></main>
-<nav aria-label="Secciones"><button data-v="despensa">Despensa</button><button data-v="compra" id="navc">Compra</button><button data-v="asistente">Asistente</button><button data-v="copia">Copia</button></nav>
+<nav aria-label="Secciones"><button data-v="despensa">Despensa</button><button data-v="compra" id="navc">Compra</button><button data-v="asistente">Asistente</button><button data-v="historial">Historial</button><button data-v="copia">Copia</button></nav>
 <div id="toast" role="status" hidden><span></span><button>Deshacer</button></div>
 <input type="file" id="file" accept=".json,.txt,application/json,text/plain" hidden>
 
 <div id="gate" hidden><form id="gform"><img src="icon-192.png" alt="" width="84" height="84"><h1>Despensa de casa</h1>
   <label>Código de casa<input id="code" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false"></label>
   <label class="show"><input type="checkbox" id="see"> Mostrar el código</label>
+  <label>Tu nombre<input id="gname" required maxlength="30" autocomplete="given-name"></label>
+  <p class="hint">Sale en el historial junto a lo que cambies.</p>
   <p id="gerr" role="alert"></p><button class="btn main" id="enter">Entrar</button>
   <p class="hint">Solo hace falta la primera vez en cada móvil.</p></form></div>
+
+<dialog id="who" aria-labelledby="wt"><form id="wform"><h2 id="wt">¿Quién usa este móvil?</h2>
+  <p class="hint">Tu nombre sale en el historial junto a lo que cambies.</p>
+  <label>Tu nombre<input name="n" required maxlength="30" autocomplete="given-name"></label>
+  <button class="btn main">Guardar</button><button class="btn" type="button" data-close>Ahora no</button></form></dialog>
 
 <dialog id="chg" aria-labelledby="ct"><form id="cform"><h2 id="ct">Cambiar el código</h2>
   <p class="hint">Los demás móviles tendrán que meter el código nuevo.</p>
@@ -152,18 +163,26 @@ function save(quiet){try{localStorage.setItem(KEY,JSON.stringify(data()))}catch{
 const stamp=o=>Math.max(Date.now(),(o?.t||0)+1);
 function commit(next,msg){
   const old=new Map(items.map(p=>[p.id,p])),ch=new Set(next.filter(p=>old.get(p.id)!==p).map(p=>p.id));
-  items=next;save();render();
-  if(msg)toast(msg,()=>{items=items.map(p=>!ch.has(p.id)?p:old.has(p.id)?{...old.get(p.id),t:stamp(p)}:{...p,borrado:true,t:stamp(p)});save();render()});
+  setItems(next);render();
+  if(msg)toast(msg,()=>{setItems(items.map(p=>!ch.has(p.id)?p:old.has(p.id)?{...old.get(p.id),t:stamp(p)}:{...p,borrado:true,t:stamp(p)}));render()});
 }
 function patch(id,ch,msg){commit(items.map(p=>p.id===id?{...p,...ch,t:stamp(p)}:p),msg)}
 function toast(msg,fn){clearTimeout(timer);undo=fn||null;$("#toast span").textContent=msg;$("#toast button").hidden=!fn;$("#toast").hidden=false;timer=setTimeout(()=>$("#toast").hidden=true,5000)}
 $("#toast button").onclick=()=>{$("#toast").hidden=true;undo&&undo()};
 
 function step(p,d){const c=Math.min(999,Math.max(0,(p.cantidad??(d<0?1:0))+d));patch(p.id,{cantidad:c,estado:c===0?"no":p.estado==="no"?"hay":p.estado})}
-function row(p,shop){
+const SORTKEY="despensa-orden";
+let sort="estante",recent=null; // recent fija el orden mientras miras la lista, para que no salte al tocar + o −
+try{sort=localStorage.getItem(SORTKEY)||sort}catch{}
+function ago(t){
+  if(!t)return"sin cambios";
+  const m=Math.floor((Date.now()-t)/60000);
+  return m<1?"ahora mismo":m<60?"hace "+m+" min":m<1440?"hace "+Math.floor(m/60)+" h":m<2880?"ayer":new Date(t).toLocaleDateString("es",{day:"numeric",month:"short",...(new Date(t).getFullYear()!==new Date().getFullYear()?{year:"numeric"}:{})});
+}
+function row(p,shop,extra){
   const sub=el("small");
   if(p.estado!=="hay")sub.append(el("span",{className:"tag "+p.estado,textContent:EST[p.estado]}));
-  sub.append(shop?p.estante:p.tipo);
+  sub.append(shop?p.estante:extra||p.tipo);
   const name=el("button",{className:"name","data-f":"n"+p.id,onclick:()=>openEdit(p)},p.nombre,sub);
   if(shop)return el("li",{},name,el("button",{className:"buy",textContent:"Comprado","aria-label":"Comprado: "+p.nombre,onclick:()=>patch(p.id,{estado:"hay",cantidad:p.cantidad===null?null:p.cantidad+1},p.nombre+": comprado")}));
   return el("li",{},name,el("div",{className:"qty"},
@@ -175,28 +194,31 @@ function render(){
   const f=document.activeElement?.dataset?.f,m=$("#main"),all=live(),need=all.filter(p=>p.estado!=="hay");
   document.querySelectorAll("nav button").forEach(b=>b.dataset.v===view?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
   $("#navc").textContent=need.length?`Compra (${need.length})`:"Compra";
-  $("#title").textContent={despensa:"Despensa",compra:"Compra",copia:"Copia",asistente:"Asistente"}[view];
-  $("#tools").hidden=view!=="despensa";$("#add").hidden=view==="copia"||view==="asistente";
+  $("#title").textContent={despensa:"Despensa",compra:"Compra",copia:"Copia",asistente:"Asistente",historial:"Historial"}[view];
+  $("#tools").hidden=view!=="despensa";$("#htools").hidden=view!=="historial";$("#add").hidden=view!=="despensa"&&view!=="compra";
   if(view!=="asistente")stopRec();
   m.replaceChildren();
   if(view==="despensa"){
     const sh=shelves();if(!sh.includes(shelf))shelf="";
     $("#chips").replaceChildren(...["",...sh].map(s=>el("button",{textContent:s||"Todo","aria-pressed":String(s===shelf),onclick:()=>{shelf=s;render()}})));
     const q=norm($("#q").value.trim());let any=false;
-    for(const s of sh){
-      if(shelf&&s!==shelf)continue;
-      const l=all.filter(p=>p.estante===s&&(!q||norm(p.nombre+" "+p.tipo).includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
-      if(!l.length)continue;any=true;
-      m.append(el("section",{},el("h2",{},s,el("span",{textContent:l.length+(l.length===1?" producto":" productos")})),el("ul",{},...l.map(p=>row(p)))));
-    }
+    const list=all.filter(p=>(!shelf||p.estante===shelf)&&(!q||norm(p.nombre+" "+p.tipo+" "+p.estante).includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre,"es"));
+    const group=(t,l,ex)=>{if(!l.length)return;any=true;m.append(el("section",{},el("h2",{},t,el("span",{textContent:l.length+(l.length===1?" producto":" productos")})),el("ul",{},...l.map(p=>row(p,false,ex&&ex(p))))))};
+    if(sort==="az")group("De la A a la Z",list,p=>p.estante+" · "+p.tipo);
+    else if(sort==="reciente"){
+      recent||=new Map([...all].sort((a,b)=>b.t-a.t).map((p,i)=>[p.id,i]));
+      group("Últimos cambios",list.sort((a,b)=>(recent.get(a.id)??-1)-(recent.get(b.id)??-1)),p=>p.estante+" · "+ago(p.t));
+    }else for(const s of sh)group(s,list.filter(p=>p.estante===s));
     if(!any)m.append(el("p",{className:"empty",textContent:q?"No hay nada con ese nombre.":"La despensa está vacía. Toca Añadir para empezar, o importa una copia desde la pestaña Copia."}));
   }else if(view==="compra"){
     if(need.length)m.append(el("section",{},el("h2",{},"Por comprar"),el("ul",{},...need.sort((a,b)=>a.tipo.localeCompare(b.tipo,"es")||a.nombre.localeCompare(b.nombre,"es")).map(p=>row(p,true)))));
     else m.append(el("p",{className:"empty",textContent:"Nada por comprar. Aquí aparece lo que marques como «Queda poco» o «Se acabó»."}));
   }else if(view==="asistente")renderAsk(m);
+  else if(view==="historial")renderHist(m);
   else{
     m.append(el("div",{className:"panel"},el("h2",{textContent:"Exportar"}),el("p",{textContent:"Crea un archivo con toda la despensa para enviarlo a otro móvil o guardarlo."}),el("button",{className:"btn main",id:"export",textContent:"Exportar",onclick:exportar})),
       el("div",{className:"panel"},el("h2",{textContent:"Importar"}),el("p",{textContent:"Elige el archivo exportado desde otro móvil. Podrás combinarlo o reemplazar lo que tienes."}),el("button",{className:"btn",textContent:"Importar",onclick:()=>{$("#file").value="";$("#file").click()}})),
+      el("div",{className:"panel"},el("h2",{textContent:"Tu nombre"}),el("p",{textContent:who?"En el historial sales como "+who+".":"Aún no has puesto tu nombre. En el historial sales como «Sin nombre»."}),el("button",{className:"btn",textContent:who?"Cambiar el nombre":"Poner mi nombre",onclick:askWho})),
       CLOUD?el("div",{className:"panel"},el("h2",{textContent:"Sincronización"}),el("p",{id:"sync",textContent:syncText()}),
         el("button",{className:"btn",textContent:"Sincronizar ahora",onclick:()=>sync()}),
         el("button",{className:"btn",textContent:"Cambiar el código de casa",onclick:()=>{$("#cform").reset();$("#cerr").textContent="";$("#chg").showModal()}}),
@@ -205,8 +227,10 @@ function render(){
   }
   if(f)[...document.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f)?.focus({preventScroll:true});
 }
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;render();scrollTo(0,0)});
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{view=b.dataset.v;recent=null;render();scrollTo(0,0);if(view==="historial")loadHist()});
 $("#q").oninput=render;
+$("#sort").value=sort;if(!$("#sort").value)$("#sort").value=sort="estante";
+$("#sort").onchange=e=>{sort=e.target.value;recent=null;try{localStorage.setItem(SORTKEY,sort)}catch{}render();scrollTo(0,0)};
 
 const F=$("#form").elements;
 function openEdit(p){
@@ -259,7 +283,7 @@ $("#replace").onclick=()=>{$("#imp").close();const now=new Map(items.map(p=>[p.i
 // Estos datos solo identifican el proyecto. Lo que protege la despensa es el código de casa y las reglas de Firebase.
 const CLOUD={apiKey:"AIzaSyCh8NTKpR5OjKsEFEJqntrCA_JK8gutPbQ",email:"casa@despensa.example",databaseURL:"https://despensa-casa-17018-default-rtdb.europe-west1.firebasedatabase.app"};
 const SKEY="despensa-sesion";
-let ses=null,syncing=false,again=false,syncT,lastSync=0,syncErr="";
+let flush=false,ses=null,syncing=false,again=false,syncT,lastSync=0,syncErr="";
 try{ses=JSON.parse(localStorage.getItem(SKEY))}catch{}
 const setSes=s=>{ses=s;try{s?localStorage.setItem(SKEY,JSON.stringify(s)):localStorage.removeItem(SKEY)}catch{}};
 const syncText=()=>syncErr||(lastSync?"Al día. Última vez: "+new Date(lastSync).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+".":"Pendiente de sincronizar.");
@@ -278,7 +302,7 @@ async function token(force){
   setSes({id:d.id_token,re:d.refresh_token,exp:Date.now()+d.expires_in*1000});return ses.id;
 }
 const codeError=e=>/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(e.message)?"Ese código no es correcto.":/TOO_MANY_ATTEMPTS/.test(e.message)?"Demasiados intentos. Espera unos minutos.":/WEAK_PASSWORD|PASSWORD_DOES_NOT_MEET/.test(e.message)?"El código nuevo es demasiado débil.":e.status?"No se ha podido entrar ("+e.message+").":"No hay conexión. Inténtalo cuando tengas internet.";
-function gate(msg=""){const on=!!CLOUD&&!ses;$("#gate").hidden=!on;for(const s of["header","main","nav"])$(s).inert=on;if(on)$("#gerr").textContent=msg}
+function gate(msg=""){const on=!!CLOUD&&!ses;$("#gate").hidden=!on;for(const s of["header","main","nav"])$(s).inert=on;if(on){$("#gerr").textContent=msg;$("#gname").value=who}}
 function kicked(){setSes(null);document.querySelectorAll("dialog[open]").forEach(d=>d.close());gate("El código de casa ha cambiado. Mete el nuevo.")}
 function soon(){if(CLOUD&&ses){clearTimeout(syncT);syncT=setTimeout(sync,600)}}
 const same=(a,b)=>["nombre","cantidad","estado","estante","tipo","borrado","t"].every(k=>a[k]===b[k]);
@@ -298,23 +322,24 @@ async function sync(retry=true){
     const up=items.filter(p=>!remote.has(p.id)||p.t>remote.get(p.id).t);
     if(up.length)await call(url+await token(),{method:"PATCH",body:JSON.stringify(Object.fromEntries(up.map(({id,...p})=>[id,p])))});
     lastSync=Date.now();syncErr="";
+    await pushHist(flush).catch(()=>{});
   }catch(e){
     if(/TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/.test(e.message))kicked();
     else if(e.status===401&&retry&&ses){ses.exp=0;redo=true}
     else syncErr=e.status?"No se ha podido sincronizar ("+e.message+"). Tus cambios están guardados en este móvil.":"Sin conexión. Los cambios se subirán al volver internet.";
-  }finally{syncing=false;showSync()}
+  }finally{syncing=false;showSync();if(view==="historial"&&ses){if(Date.now()-hAt>20000)loadHist();else if(!document.activeElement?.closest?.("#htools"))render()}}
   if(redo)return sync(false);
   if(again){again=false;soon()}
 }
 async function leave(){
-  await sync();
-  if(!confirm(syncErr?"Hay cambios que quizá no se han subido y se perderían. ¿Salir y borrar la despensa de este móvil?":"¿Salir y borrar la despensa de este móvil? En los demás seguirá igual."))return;
-  clearTimeout(syncT);setSes(null);items=[];log=[];lastSync=0;save(true);render();gate();
+  flush=true;await sync();flush=false;
+  if(!confirm(syncErr||pend.length?"Hay cambios que quizá no se han subido y se perderían. ¿Salir y borrar la despensa de este móvil?":"¿Salir y borrar la despensa de este móvil? En los demás seguirá igual."))return;
+  clearTimeout(syncT);setSes(null);items=[];log=[];pend=[];hist=[];hAt=0;lastSync=0;who="";try{localStorage.removeItem(NKEY)}catch{}saveHist();save(true);view="despensa";render();gate();
 }
 $("#see").onchange=e=>$("#code").type=e.target.checked?"text":"password";
 $("#gform").onsubmit=async e=>{
   e.preventDefault();const b=$("#enter");b.disabled=true;b.textContent="Entrando…";$("#gerr").textContent="";
-  try{await login($("#code").value.trim());$("#gform").reset();$("#code").type="password";gate();render();sync()}catch(x){$("#gerr").textContent=codeError(x)}
+  try{await login($("#code").value.trim());setWho($("#gname").value);$("#gform").reset();$("#code").type="password";gate();render();sync()}catch(x){$("#gerr").textContent=codeError(x)}
   b.disabled=false;b.textContent="Entrar";
 };
 $("#cform").onsubmit=async e=>{
@@ -323,16 +348,94 @@ $("#cform").onsubmit=async e=>{
   b.disabled=false;
 };
 if(CLOUD){
-  const wake=()=>{if(document.visibilityState==="visible")sync()};
-  document.addEventListener("visibilitychange",wake);addEventListener("online",wake);setInterval(wake,10000);
+  const wake=e=>{if(document.visibilityState==="visible")sync();else if(pend.length){flush=true;sync().finally(()=>flush=false)}};
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")recent=null;wake()});addEventListener("online",wake);setInterval(()=>{if(document.visibilityState==="visible")wake()},10000);
 }
+
+/* ---------- Historial ---------- */
+// pend: acciones de este móvil sin subir. hist: lo último que se ha leído de la casa.
+const HKEY="despensa-historial",NKEY="despensa-nombre",CAMPOS=["nombre","cantidad","estado","estante","tipo"];
+let who="",pend=[],hist=[],hMax=300,hAt=0,hErr="",hLoading=false,hWho="";
+const snap=p=>p&&!p.borrado?Object.fromEntries(CAMPOS.map(k=>[k,p[k]])):null;
+const eq=(a,b)=>a===b||!!a&&!!b&&CAMPOS.every(k=>a[k]===b[k]);
+function cleanHist(l){
+  const s=o=>o&&typeof o==="object"?snap(clean([{...o,id:"x",nombre:String(o.nombre||"?")}],true)[0]):null;
+  return(Array.isArray(l)?l:[]).filter(e=>e&&typeof e.k==="string"&&Number.isFinite(e.t)).map(e=>({k:e.k,t:e.t,q:String(e.q||"Sin nombre").slice(0,30),p:String(e.p||""),n:String(e.n||"").slice(0,80),de:s(e.de),a:s(e.a),...(e.s?{s:1}:{})}));
+}
+try{who=(localStorage.getItem(NKEY)||"").slice(0,30);const d=JSON.parse(localStorage.getItem(HKEY))||{};pend=cleanHist(d.pend);hist=cleanHist(d.hist)}catch{}
+const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify({pend,hist:hist.slice(0,300)}))}catch{}};
+const cant=c=>c===null?"sin contar":String(c);
+function diff(a,b){
+  const d=[];
+  if(a.nombre!==b.nombre)d.push("ahora se llama "+b.nombre);
+  if(a.cantidad!==b.cantidad)d.push(cant(a.cantidad)+" → "+cant(b.cantidad));
+  if(a.estado!==b.estado)d.push(EST[b.estado].toLowerCase());
+  if(a.estante!==b.estante)d.push("a "+b.estante);
+  if(a.tipo!==b.tipo)d.push("tipo "+b.tipo);
+  return d.join(", ");
+}
+function setItems(next){
+  const old=new Map(items.map(p=>[p.id,p]));
+  for(const p of next){
+    const o=old.get(p.id);if(o===p)continue;
+    const de=snap(o),a=snap(p),now=Date.now();
+    // Varios toques seguidos en el mismo producto cuentan como una sola acción.
+    const last=pend.findLast(e=>e.p===p.id);
+    if(last&&!last.s&&last.q===(who||"Sin nombre")&&now-last.t<8000){last.a=a;last.t=now;last.n=(a||last.de||de||{nombre:last.n}).nombre;if(eq(last.de,a))pend.splice(pend.indexOf(last),1)}
+    else if(!eq(de,a))pend.push({k:now.toString(36).padStart(9,"0")+Math.random().toString(36).slice(2,8).padEnd(6,"0"),t:now,q:who||"Sin nombre",p:p.id,n:(a||de).nombre,de,a});
+  }
+  items=next;saveHist();save();
+}
+const hUrl=async q=>CLOUD.databaseURL+"/casa/historial.json?"+(q?q+"&":"")+"auth="+await token();
+const byKey='orderBy=%22%24key%22';
+async function pushHist(all){
+  const up=pend.filter(e=>e.s||all||Date.now()-e.t>8000).slice(0,200);if(!up.length)return;
+  for(const e of up)e.s=1;saveHist();
+  const drop=ks=>{const s=new Set(ks),seen=new Set(hist.map(e=>e.k));hist=[...up.filter(e=>s.has(e.k)&&!seen.has(e.k)).map(({s,...e})=>e),...hist].sort((a,b)=>b.t-a.t);pend=pend.filter(e=>!s.has(e.k));saveHist()};
+  try{
+    await call(await hUrl(),{method:"PATCH",body:JSON.stringify(Object.fromEntries(up.map(({k,s,...e})=>[k,e])))});
+    drop(up.map(e=>e.k));hErr="";
+  }catch(e){
+    if(e.status!==401){if(e.status)hErr="No se ha podido subir el historial ("+e.message+").";return}
+    // El historial no se puede reescribir: si alguna ya se subió (se cortó la respuesta), se quita de pendientes.
+    const ks=up.map(e=>e.k).sort(),got=await call(await hUrl(byKey+"&startAt=%22"+ks[0]+"%22&endAt=%22"+ks.at(-1)+"%22")),dup=ks.filter(k=>got&&got[k]);
+    if(dup.length){drop(dup);soon()}else hErr="Falta publicar las reglas nuevas en Firebase. Mientras tanto, tus acciones se guardan en este móvil.";
+  }
+}
+async function loadHist(){
+  if(!CLOUD||!ses||hLoading)return;hLoading=true;
+  try{
+    const got=await call(await hUrl(byKey+"&limitToLast="+hMax));if(!ses)return;
+    hist=cleanHist(Object.entries(got||{}).map(([k,e])=>({...e,k,s:0}))).sort((a,b)=>b.t-a.t);hAt=Date.now();saveHist();
+  }catch{}finally{hLoading=false;if(view==="historial")render()}
+}
+function renderHist(m){
+  const mine=new Set(pend.map(e=>e.k)),all=[...pend,...hist.filter(e=>!mine.has(e.k))].sort((a,b)=>b.t-a.t);
+  const names=[...new Set(all.map(e=>e.q))].sort((a,b)=>a.localeCompare(b,"es"));if(!names.includes(hWho))hWho="";
+  $("#hchips").replaceChildren(...["",...names].map(n=>el("button",{textContent:n||"Todos","aria-pressed":String(n===hWho),onclick:()=>{hWho=n;render()}})));
+  if(hErr)m.append(el("p",{className:"panel",role:"status",textContent:hErr}));
+  const q=norm($("#hq").value.trim()),text=e=>!e.de&&!e.a?"cambio":!e.de?"añadido"+(e.a.cantidad===null?"":" ("+e.a.cantidad+")")+", "+e.a.estante:!e.a?"eliminado":diff(e.de,e.a);
+  const day=t=>{const d=new Date(t),n=new Date,y=new Date;y.setDate(n.getDate()-1);return d.toDateString()===n.toDateString()?"Hoy":d.toDateString()===y.toDateString()?"Ayer":d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long",...(d.getFullYear()!==n.getFullYear()?{year:"numeric"}:{})}).replace(/^./,c=>c.toUpperCase())};
+  let cur="",ul,any=false;
+  for(const e of all){
+    const tx=text(e),name=e.de?.nombre||e.n;
+    if(hWho&&e.q!==hWho||q&&!norm(name+" "+e.n+" "+e.q+" "+tx).includes(q))continue;
+    any=true;const d=day(e.t);if(d!==cur){cur=d;ul=el("ul");m.append(el("section",{},el("h2",{textContent:d}),ul))}
+    ul.append(el("li",{className:"ev"},el("p",{},el("strong",{textContent:name}),": "+tx),el("small",{textContent:e.q+" · "+new Date(e.t).toLocaleTimeString("es",{hour:"2-digit",minute:"2-digit"})+(mine.has(e.k)&&CLOUD&&Date.now()-e.t>20000?" · sin subir":"")})));
+  }
+  if(!any)m.append(el("p",{className:"empty",textContent:all.length?"No hay acciones que coincidan.":"Aquí irá saliendo todo lo que se cambie a partir de ahora."}));
+  if(hist.length>=hMax)m.append(el("button",{className:"btn",textContent:"Ver acciones más antiguas",onclick:e=>{e.target.disabled=true;hMax+=300;loadHist()}}));
+}
+$("#hq").oninput=render;
+const setWho=n=>{who=n.trim().slice(0,30);try{localStorage.setItem(NKEY,who)}catch{}};
+function askWho(){$("#wform").elements.n.value=who;$("#who").showModal()}
+$("#wform").onsubmit=e=>{e.preventDefault();const n=e.target.elements.n.value.trim();if(!n)return;setWho(n);$("#who").close();render()};
 
 /* ---------- Asistente ---------- */
 const AIKEY="despensa-clave-ia",MODEL="claude-haiku-5-5",GROQ="openai/gpt-oss-120b";
 let draft="",log=[],busy=false,rec=null;
 const getKey=()=>{try{return localStorage.getItem(AIKEY)||""}catch{return""}};
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-const cant=c=>c===null?"sin contar":String(c);
 
 // Aplica cambios completos {id?, borrar?, ...campos} y devuelve qué se hizo y cómo deshacerlo.
 function applyChanges(list){
@@ -345,11 +448,11 @@ function applyChanges(list){
     if(old&&!old.borrado&&["nombre","cantidad","estado","estante","tipo"].every(k=>old[k]===p[k]))continue;
     before.has(p.id)||before.set(p.id,old);m.set(p.id,p);
     if(!old||old.borrado)done.push(`Añadido: ${p.nombre}${p.cantidad===null?"":" ("+p.cantidad+")"}, ${p.estante}`);
-    else{const d=[];if(old.nombre!==p.nombre)d.push("ahora se llama "+p.nombre);if(old.cantidad!==p.cantidad)d.push(cant(old.cantidad)+" → "+cant(p.cantidad));if(old.estado!==p.estado)d.push(EST[p.estado].toLowerCase());if(old.estante!==p.estante)d.push("a "+p.estante);if(old.tipo!==p.tipo)d.push("tipo "+p.tipo);done.push(old.nombre+": "+d.join(", "))}
+    else done.push(old.nombre+": "+diff(old,p));
   }
   if(!done.length)return{done};
-  items=[...m.values()];save();
-  return{done,undo(){items=items.flatMap(p=>!before.has(p.id)?[p]:before.get(p.id)?[{...before.get(p.id),t:stamp(p)}]:[{...p,borrado:true,t:stamp(p)}]);save()}};
+  setItems([...m.values()]);
+  return{done,undo(){setItems(items.map(p=>!before.has(p.id)?p:before.get(p.id)?{...before.get(p.id),t:stamp(p)}:{...p,borrado:true,t:stamp(p)}))}};
 }
 
 // Modo básico: entiende frases sencillas en el propio móvil, sin conexión.
@@ -505,6 +608,7 @@ function renderAsk(m){
 }
 
 render();gate();sync();
+if(CLOUD&&ses&&!who)askWho();
 navigator.storage?.persist?.().catch(()=>{});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
